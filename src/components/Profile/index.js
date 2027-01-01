@@ -50,6 +50,7 @@ const ProfileCard = () => {
       <div className="profile-avatar-username">
         <div className="avatar-status">
           <img
+            loading="lazy"
             className="avatar"
             src={profile.avatarUrl ? profile.avatarUrl : ImagePlaceHolder}
             alt={profile?.name}
@@ -64,7 +65,14 @@ const ProfileCard = () => {
       </div>
       <div className="follow-aboutme-location">
         <div className="button-follow">
-          <button className="btn btn-follow">Follow</button>
+          <a
+            className="btn btn-follow"
+            href={`https://github.com/${profile.login}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Follow on GitHub
+          </a>
         </div>
         <div className="aboutme-location">
           <div className="aboutme-desc">
@@ -155,7 +163,7 @@ const ProfileCard = () => {
             orgArray.map((org) => (
               <li className="org-listing" key={org.id}>
                 <div className="org-avatar">
-                  <img src={org.avatarUrl} alt={org.name} />
+                  <img src={org.avatarUrl} alt={org.name} loading="lazy" />
                 </div>
               </li>
             ))}

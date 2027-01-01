@@ -51,6 +51,7 @@
   font-weight: 600;
   flex: auto;
   min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-focus-border);
 }
 

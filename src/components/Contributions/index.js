@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useStaticQuery, graphql } from "gatsby";
 
 // Import Components
@@ -10,23 +10,15 @@ import "./contribution.css";
 const Contributions = () => {
   const contributionData = useStaticQuery(graphql`
     query contributionQuery {
-      allGithubData {
+      allContributionYear(sort: { year: DESC }) {
         nodes {
-          data {
-            user {
-              contributionsCollection {
-                contributionYears
-                contributionCalendar {
-                  totalContributions
-                  weeks {
-                    contributionDays {
-                      contributionCount
-                      date
-                      weekday
-                    }
-                  }
-                }
-              }
+          year
+          totalContributions
+          weeks {
+            contributionDays {
+              contributionCount
+              date
+              weekday
             }
           }
         }
@@ -34,14 +26,12 @@ const Contributions = () => {
     }
   `);
 
-  const profileContribution =
-    contributionData.allGithubData.nodes[0].data.user.contributionsCollection;
-
-  const graphData = profileContribution.contributionCalendar.weeks;
-
-  const yearlyContribution = profileContribution.contributionYears;
-  const totalContributionYear =
-    profileContribution.contributionCalendar.totalContributions;
+  const calendars = contributionData.allContributionYear.nodes;
+  const [selectedYear, setSelectedYear] = useState(calendars[0].year);
+  const calendar = calendars.find(({ year }) => year === selectedYear);
+  const graphData = calendar.weeks;
+  const yearlyContribution = calendars.map(({ year }) => year);
+  const totalContributionYear = calendar.totalContributions;
 
   return (
     <>
@@ -50,16 +40,28 @@ const Contributions = () => {
           <div className="responsive-contribution-content">
             <div className="contribution-grid-container">
               <div className="contribution-grid-item">
-                <h3 className="pinned-heading">
+                <h3 className="pinned-heading" aria-live="polite">
                   {totalContributionYear}{" "}
-                  <span>contributions in the last year</span>
+                  <span>contributions in {selectedYear}</span>
                 </h3>
-                <div className="contribution-grid-item-container">
+                <div
+                  className="contribution-grid-item-container"
+                  id="contribution-calendar"
+                >
                   <div className="grid-item-graph">
-                    <ContributionSvgGrid data={graphData} />
+                    <div
+                      className="contribution-graph-scroll"
+                      role="region"
+                      aria-label={`Contribution calendar for ${selectedYear}`}
+                      tabIndex={0}
+                    >
+                      <ContributionSvgGrid data={graphData} />
+                    </div>
                     <div className="grid-item-footer">
                       <div className="footer-item-1">
-                        <p>Learn how we count contributions</p>
+                        <a href="https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions">
+                          How contributions are counted
+                        </a>
                       </div>
                       <div className="footer-item-2">
                         Less{" "}
@@ -124,10 +126,15 @@ const Contributions = () => {
           <div className="year-list-container">
             <div className="year-list-block">
               <div className="year-list-item">
-                <ol>
+                <ol aria-label="Contribution years">
                   {yearlyContribution &&
                     yearlyContribution.map((year) => (
-                      <ContributionYears key={year} year={year} />
+                      <ContributionYears
+                        key={year}
+                        year={year}
+                        selected={year === selectedYear}
+                        onSelect={setSelectedYear}
+                      />
                     ))}
                 </ol>
               </div>
