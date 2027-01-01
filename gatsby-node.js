@@ -11,6 +11,7 @@ exports.sourceNodes = async ({
   const request = async (query) => {
     const response = await fetch("https://api.github.com/graphql", {
       method: "POST",
+      signal: AbortSignal.timeout(30000),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",

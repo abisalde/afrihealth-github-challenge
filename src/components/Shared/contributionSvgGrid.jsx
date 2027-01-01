@@ -10,13 +10,19 @@ const ContributionSvgGrid = ({ data }) => {
   const months = [];
   let previousMonth;
   data.forEach((week, index) => {
-    const date = new Date(`${week.contributionDays[0].date}T00:00:00Z`);
-    const month = date.getUTCMonth();
-    if (month !== previousMonth) {
-      months.push({ label: monthFormat.format(date), x: index * 14 + 32 });
-      previousMonth = month;
-    }
+    week.contributionDays.forEach((day) => {
+      const date = new Date(`${day.date}T00:00:00Z`);
+      const month = date.getUTCMonth();
+      if (month !== previousMonth) {
+        months.push({ label: monthFormat.format(date), x: index * 14 + 32 });
+        previousMonth = month;
+      }
+    });
   });
+  const visibleMonths = months.filter(
+    (month, index) =>
+      index === months.length - 1 || months[index + 1].x - month.x >= 28,
+  );
 
   const getDataLevel = (count) => {
     if (!count) return "0";
@@ -35,7 +41,7 @@ const ContributionSvgGrid = ({ data }) => {
       role="img"
       aria-label="Daily GitHub contributions"
     >
-      {months.map(({ label, x }, index) => (
+      {visibleMonths.map(({ label, x }, index) => (
         <text
           key={index}
           x={Math.min(x, width - 24)}
@@ -49,7 +55,8 @@ const ContributionSvgGrid = ({ data }) => {
         <text
           key={label}
           x="0"
-          y={35 + index * 26}
+          y={40 + index * 26}
+          dominantBaseline="middle"
           className="contribution-calendar-label"
         >
           {label}
