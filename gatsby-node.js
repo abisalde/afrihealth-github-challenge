@@ -25,9 +25,17 @@ exports.sourceNodes = async ({
   };
 
   const profile = await request(`query($username: String!) {
-    user(login: $username) { contributionsCollection { contributionYears } }
+    user(login: $username) { contributionsCollection { contributionYears endedAt } }
   }`);
-  const years = profile.contributionsCollection.contributionYears;
+  const currentYear = new Date(
+    profile.contributionsCollection.endedAt,
+  ).getUTCFullYear();
+  const years = [
+    ...new Set([
+      currentYear,
+      ...profile.contributionsCollection.contributionYears,
+    ]),
+  ];
   for (const year of years) {
     const result = await request(`query($username: String!) {
       user(login: $username) {

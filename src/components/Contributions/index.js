@@ -7,9 +7,37 @@ import ContributionSvgGrid from "../Shared/contributionSvgGrid";
 
 import "./contribution.css";
 
+const periodFormat = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 const Contributions = () => {
   const contributionData = useStaticQuery(graphql`
     query contributionQuery {
+      allGithubData {
+        nodes {
+          data {
+            user {
+              contributionsCollection {
+                startedAt
+                endedAt
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      contributionCount
+                      date
+                      weekday
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
       allContributionYear(sort: { year: DESC }) {
         nodes {
           year
@@ -27,8 +55,18 @@ const Contributions = () => {
   `);
 
   const calendars = contributionData.allContributionYear.nodes;
-  const [selectedYear, setSelectedYear] = useState(calendars[0].year);
-  const calendar = calendars.find(({ year }) => year === selectedYear);
+  const recent =
+    contributionData.allGithubData.nodes[0].data.user.contributionsCollection;
+  const currentYear = new Date(recent.endedAt).getUTCFullYear();
+  const [selectedYear, setSelectedYear] = useState(null);
+  const calendar =
+    selectedYear === null
+      ? recent.contributionCalendar
+      : calendars.find(({ year }) => year === selectedYear);
+  const period =
+    selectedYear === null
+      ? `from ${periodFormat.format(new Date(recent.startedAt))} to ${periodFormat.format(new Date(recent.endedAt))}`
+      : `in ${selectedYear}`;
   const graphData = calendar.weeks;
   const yearlyContribution = calendars.map(({ year }) => year);
   const totalContributionYear = calendar.totalContributions;
@@ -41,8 +79,7 @@ const Contributions = () => {
             <div className="contribution-grid-container">
               <div className="contribution-grid-item">
                 <h3 className="pinned-heading" aria-live="polite">
-                  {totalContributionYear}{" "}
-                  <span>contributions in {selectedYear}</span>
+                  {totalContributionYear} <span>contributions {period}</span>
                 </h3>
                 <div
                   className="contribution-grid-item-container"
@@ -52,7 +89,7 @@ const Contributions = () => {
                     <div
                       className="contribution-graph-scroll"
                       role="region"
-                      aria-label={`Contribution calendar for ${selectedYear}`}
+                      aria-label={`Contribution calendar ${period}`}
                       tabIndex={0}
                     >
                       <ContributionSvgGrid data={graphData} />
@@ -132,7 +169,7 @@ const Contributions = () => {
                       <ContributionYears
                         key={year}
                         year={year}
-                        selected={year === selectedYear}
+                        selected={year === (selectedYear ?? currentYear)}
                         onSelect={setSelectedYear}
                       />
                     ))}
