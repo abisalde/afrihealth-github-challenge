@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { Helmet } from "react-helmet";
 import { useStaticQuery, graphql } from "gatsby";
 
-const SEO = ({ description, lang, meta, title }) => {
+const SEO = ({ description, lang = "en", meta = [], title }) => {
   const { site } = useStaticQuery(graphql`
     query {
       site {
@@ -47,7 +47,7 @@ const SEO = ({ description, lang, meta, title }) => {
         },
         {
           name: `twitter:card`,
-          content: `A Github Profile with Github GraphQL Query`,
+          content: `summary_large_image`,
         },
         {
           property: `og:image`,
@@ -68,12 +68,6 @@ const SEO = ({ description, lang, meta, title }) => {
       ].concat(meta)}
     />
   );
-};
-
-SEO.defaultProps = {
-  lang: `en`,
-  meta: [],
-  description: `Github Profile with GraphQL and Gatsbyjs`,
 };
 
 SEO.propTypes = {

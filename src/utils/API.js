@@ -1,5 +1,5 @@
 exports.githubQueryData = `
-query($username: String!) { 
+query($username: String!, $from: DateTime!, $to: DateTime!) {
     user(login: $username) {
     ... on User{
         login
@@ -75,7 +75,9 @@ pullRequests (first: 50) {
     mergedAt
     }
 }
-contributionsCollection  {
+contributionsCollection(from: $from, to: $to) {
+    startedAt
+    endedAt
     contributionYears
     contributionCalendar {
     totalContributions 

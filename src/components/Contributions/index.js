@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useStaticQuery, graphql } from "gatsby";
 
 // Import Components
@@ -6,6 +6,12 @@ import ContributionYears from "../Shared/contributionYears";
 import ContributionSvgGrid from "../Shared/contributionSvgGrid";
 
 import "./contribution.css";
+
+const periodFormat = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const Contributions = () => {
   const contributionData = useStaticQuery(graphql`
@@ -15,7 +21,8 @@ const Contributions = () => {
           data {
             user {
               contributionsCollection {
-                contributionYears
+                startedAt
+                endedAt
                 contributionCalendar {
                   totalContributions
                   weeks {
@@ -31,17 +38,38 @@ const Contributions = () => {
           }
         }
       }
+      allContributionYear(sort: { year: DESC }) {
+        nodes {
+          year
+          totalContributions
+          weeks {
+            contributionDays {
+              contributionCount
+              date
+              weekday
+            }
+          }
+        }
+      }
     }
   `);
 
-  const profileContribution =
+  const calendars = contributionData.allContributionYear.nodes;
+  const recent =
     contributionData.allGithubData.nodes[0].data.user.contributionsCollection;
-
-  const graphData = profileContribution.contributionCalendar.weeks;
-
-  const yearlyContribution = profileContribution.contributionYears;
-  const totalContributionYear =
-    profileContribution.contributionCalendar.totalContributions;
+  const currentYear = new Date(recent.endedAt).getUTCFullYear();
+  const [selectedYear, setSelectedYear] = useState(null);
+  const calendar =
+    selectedYear === null
+      ? recent.contributionCalendar
+      : calendars.find(({ year }) => year === selectedYear);
+  const period =
+    selectedYear === null
+      ? `from ${periodFormat.format(new Date(recent.startedAt))} to ${periodFormat.format(new Date(recent.endedAt))}`
+      : `in ${selectedYear}`;
+  const graphData = calendar.weeks;
+  const yearlyContribution = calendars.map(({ year }) => year);
+  const totalContributionYear = calendar.totalContributions;
 
   return (
     <>
@@ -50,16 +78,27 @@ const Contributions = () => {
           <div className="responsive-contribution-content">
             <div className="contribution-grid-container">
               <div className="contribution-grid-item">
-                <h3 className="pinned-heading">
-                  {totalContributionYear}{" "}
-                  <span>contributions in the last year</span>
+                <h3 className="pinned-heading" aria-live="polite">
+                  {totalContributionYear} <span>contributions {period}</span>
                 </h3>
-                <div className="contribution-grid-item-container">
+                <div
+                  className="contribution-grid-item-container"
+                  id="contribution-calendar"
+                >
                   <div className="grid-item-graph">
-                    <ContributionSvgGrid data={graphData} />
+                    <div
+                      className="contribution-graph-scroll"
+                      role="region"
+                      aria-label={`Contribution calendar ${period}`}
+                      tabIndex={0}
+                    >
+                      <ContributionSvgGrid data={graphData} />
+                    </div>
                     <div className="grid-item-footer">
                       <div className="footer-item-1">
-                        <p>Learn how we count contributions</p>
+                        <a href="https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions">
+                          How contributions are counted
+                        </a>
                       </div>
                       <div className="footer-item-2">
                         Less{" "}
@@ -124,10 +163,15 @@ const Contributions = () => {
           <div className="year-list-container">
             <div className="year-list-block">
               <div className="year-list-item">
-                <ol>
+                <ol aria-label="Contribution years">
                   {yearlyContribution &&
                     yearlyContribution.map((year) => (
-                      <ContributionYears key={year} year={year} />
+                      <ContributionYears
+                        key={year}
+                        year={year}
+                        selected={year === (selectedYear ?? currentYear)}
+                        onSelect={setSelectedYear}
+                      />
                     ))}
                 </ol>
               </div>

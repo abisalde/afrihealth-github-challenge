@@ -60,9 +60,26 @@ a {
 }
 
 .wrapper {
-  width: 100vw;
+  width: 100%;
   margin-right: auto;
   margin-left: auto;
+}
+
+.breadcrumbs-repository-details,
+.profile-card-content {
+  min-width: 0;
+}
+
+.hamburger {
+  border: 0;
+  background: transparent;
+  padding: 0.5rem;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-focus-border);
+  outline-offset: 3px;
 }
 
 header,
@@ -357,6 +374,9 @@ input[type="text"]:focus {
 }
 
 .btn.btn-follow {
+  display: block;
+  text-align: center;
+  color: var(--color-header-bg);
   width: 100%;
   padding: 0.3rem 1rem;
   font-size: 0.9rem;

@@ -32,17 +32,18 @@ const Header = ({ siteTitle }) => {
     <header title={siteTitle}>
       <div className="wrapper">
         <div className="main-menu">
-          <div
+          <button
+            type="button"
             className={openNavbar ? "hamburger active" : "hamburger"}
             onClick={handleClick}
-            onKeyDown={handleClick}
-            role="button"
-            aria-hidden="true"
+            aria-label="Toggle navigation"
+            aria-expanded={openNavbar}
+            aria-controls="header-navigation"
           >
             <span className="bar"></span>
             <span className="bar"></span>
             <span className="bar"></span>
-          </div>
+          </button>
           <div className="logo-search-nav">
             <div className="home-logo">
               <FaGithub />
@@ -52,6 +53,7 @@ const Header = ({ siteTitle }) => {
             </div>
             <nav>
               <ul
+                id="header-navigation"
                 className={
                   openNavbar ? "header-navigation active" : "header-navigation"
                 }

@@ -33,6 +33,7 @@ const Notification = ({ avatarUrl }) => {
       </div>
       <div className="profile-details">
         <img
+          loading="lazy"
           style={{ borderRadius: 50 }}
           src={avatarUrl ? avatarUrl : ImagePlaceHolder}
           alt="avatar"

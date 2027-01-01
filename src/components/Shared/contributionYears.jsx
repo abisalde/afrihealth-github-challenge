@@ -1,10 +1,18 @@
 import React from "react";
 
-const ContributionYears = ({ year }) => {
+const ContributionYears = ({ year, selected, onSelect }) => {
   return (
     <>
-      <li className="year-listing" key={year}>
-        {year}
+      <li>
+        <button
+          type="button"
+          className="year-listing"
+          aria-pressed={selected}
+          aria-controls="contribution-calendar"
+          onClick={() => onSelect(year)}
+        >
+          {year}
+        </button>
       </li>
     </>
   );
